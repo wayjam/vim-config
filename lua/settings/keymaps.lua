@@ -266,3 +266,16 @@ end, { desc = "Load session for current directory" })
 
 keymap("n", "<leader>wS", "<cmd>SessionSave<CR>", { desc = "Save Session" })
 keymap("n", "<leader>wL", "<cmd>SessionLoad<CR>", { desc = "Load Session" })
+
+-- Yank current file's path (clipboard is unnamedplus, so this also reaches
+-- the OS clipboard via OSC 52 over SSH).
+keymap("n", "<leader>yp", function()
+  local path = vim.fn.expand "%:p"
+  vim.fn.setreg("+", path)
+  vim.notify("Copied: " .. path, vim.log.levels.INFO)
+end, { desc = "Yank absolute file path" })
+keymap("n", "<leader>yP", function()
+  local path = vim.fn.expand "%:."
+  vim.fn.setreg("+", path)
+  vim.notify("Copied: " .. path, vim.log.levels.INFO)
+end, { desc = "Yank relative file path" })

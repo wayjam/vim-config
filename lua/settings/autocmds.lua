@@ -125,6 +125,11 @@ vim.api.nvim_create_autocmd("FileType", {
   },
   callback = function(args)
     vim.bo[args.buf].buflisted = false
+    -- Quickfix: <C-t> opens the entry under the cursor in a new tab (same as
+    -- builtin `T`), matching fzf-lua's picker keymap.
+    if args.match == "qf" then
+      vim.keymap.set("n", "<C-t>", "T", { buffer = args.buf, remap = true, desc = "Open entry in new tab" })
+    end
     vim.schedule(function()
       vim.keymap.set("n", "q", function()
         vim.cmd "close"

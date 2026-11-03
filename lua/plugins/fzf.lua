@@ -180,15 +180,7 @@ return {
       function() require("fzf-lua").lsp_live_workspace_symbols() end,
       desc = "Goto Symbol (Workspace)",
     },
-    {
-      "<leader>gi",
-      function() require("fzf-lua").lsp_implementations() end,
-      desc = "Goto Implementations",
-    },
-    {
-      "gr",
-      function() require("fzf-lua").lsp_references() end,
-      desc = "Goto References",
-    },
+    -- gr is registered buffer-locally by lspconfig (fzf-lua lsp_references),
+    -- so no global key here: it would also fire without an attached LSP.
   },
 }

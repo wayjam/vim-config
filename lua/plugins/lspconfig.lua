@@ -103,8 +103,19 @@ function M.setup_keymaps(bufnr)
   local keymaps = {
     { "n", "gD", vim.lsp.buf.declaration, "Goto Declaration" },
     { "n", "gd", vim.lsp.buf.definition, "Goto Definition" },
-    { "n", "gi", vim.lsp.buf.implementation, "Goto Implementation" },
-    { "n", "gy", vim.lsp.buf.type_definition, "Goto Type Definition" },
+    {
+      "n",
+      "gi",
+      utils.has_plugin "fzf-lua" and function() require("fzf-lua").lsp_implementations() end
+        or vim.lsp.buf.implementation,
+      "Goto Implementation",
+    },
+    {
+      "n",
+      "gy",
+      utils.has_plugin "fzf-lua" and function() require("fzf-lua").lsp_typedefs() end or vim.lsp.buf.type_definition,
+      "Goto Type Definition",
+    },
     {
       "n",
       "K",
@@ -137,16 +148,13 @@ function M.setup_keymaps(bufnr)
     { "n", "[d", function() vim.diagnostic.jump { count = -1, float = true } end, "Prev Diagnostic" },
     { "n", "]d", function() vim.diagnostic.jump { count = 1, float = true } end, "Next Diagnostic" },
     { "n", "<leader>el", vim.diagnostic.setloclist, "Set LocList" },
-  }
-
-  if not (utils.has_plugin "telescope" or utils.has_plugin "fzf-lua") then
-    table.insert(keymaps, {
+    {
       "n",
       "gr",
-      vim.lsp.buf.references,
+      utils.has_plugin "fzf-lua" and function() require("fzf-lua").lsp_references() end or vim.lsp.buf.references,
       "Goto References",
-    })
-  end
+    },
+  }
 
   for _, item in ipairs(keymaps) do
     local mode, lhs, rhs, desc = unpack(item)
@@ -210,10 +218,7 @@ return {
         vim.diagnostic.handlers.underline.show = function(namespace, bufnr, diagnostics, opts)
           local ok, line_count = pcall(vim.api.nvim_buf_line_count, bufnr)
           if ok then
-            diagnostics = vim
-              .iter(diagnostics)
-              :filter(function(d) return d.lnum < line_count end)
-              :totable()
+            diagnostics = vim.iter(diagnostics):filter(function(d) return d.lnum < line_count end):totable()
           end
           return underline_show(namespace, bufnr, diagnostics, opts)
         end
@@ -228,10 +233,7 @@ return {
         local bufnr = vim.api.nvim_get_current_buf()
         local enabled = vim.diagnostic.is_enabled { bufnr = bufnr }
         vim.diagnostic.enable(not enabled, { bufnr = bufnr })
-        vim.notify(
-          "Diagnostics " .. (enabled and "hidden" or "shown") .. " for this buffer",
-          vim.log.levels.INFO
-        )
+        vim.notify("Diagnostics " .. (enabled and "hidden" or "shown") .. " for this buffer", vim.log.levels.INFO)
       end, { desc = "Toggle diagnostics (current buffer)" })
 
       vim.lsp.config(
