@@ -29,21 +29,29 @@ vim.opt.sessionoptions =
   { "buffers", "curdir", "folds", "help", "localoptions", "tabpages", "winsize" }
 
 -- clipboard
--- only set clipboard if not in ssh, to make sure the OSC 52
--- integration works automatically. Requires Neovim >= 0.10.0
-vim.opt.clipboard = "unnamedplus"
-if vim.env.SSH_TTY then
-  vim.g.clipboard = {
-    name = "OSC 52",
-    copy = {
-      ["+"] = require("vim.ui.clipboard.osc52").copy "+",
-      ["*"] = require("vim.ui.clipboard.osc52").copy "*",
-    },
-    paste = {
-      ["+"] = require("vim.ui.clipboard.osc52").paste "+",
-      ["*"] = require("vim.ui.clipboard.osc52").paste "*",
-    },
-  }
+-- Prefer a real clipboard tool (pbcopy/wl-copy/tmux/xclip). When there is none
+-- (e.g. a Rex remote block, which sets neither SSH_TTY nor SSH_CONNECTION),
+-- write yanks out with OSC 52 and leave 'clipboard' unset so registers and
+-- paste stay local. Rex does not answer OSC 52 read queries, so never force
+-- g:clipboard = "osc52" here: that would make `p` hang waiting for a response.
+local has_clipboard_tool = vim.fn.executable "pbcopy" == 1
+  or (vim.env.TMUX ~= nil and vim.fn.executable "tmux" == 1)
+  or (vim.env.WAYLAND_DISPLAY ~= nil and vim.fn.executable "wl-copy" == 1)
+  or (vim.env.DISPLAY ~= nil
+    and (vim.fn.executable "xclip" == 1 or vim.fn.executable "xsel" == 1))
+
+if has_clipboard_tool then
+  vim.opt.clipboard = "unnamedplus"
+else
+  local osc52 = require "vim.ui.clipboard.osc52"
+  vim.api.nvim_create_autocmd("TextYankPost", {
+    callback = function()
+      local reg = vim.v.event.regname
+      if reg ~= "" and reg ~= '"' then return end -- explicit registers stay local
+      local lines = vim.fn.getreg('"', 1, true)
+      if type(lines) == "table" and #lines > 0 then osc52.copy("+")(lines) end
+    end,
+  })
 end
 
 -- Wildmenu
