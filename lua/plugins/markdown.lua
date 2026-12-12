@@ -1,5 +1,4 @@
 return {
-  { "ellisonleao/glow.nvim", config = true, cmd = "Glow", ft = { "markdown", "norg", "rmd", "org", "codecompanion" } },
   {
     "MeanderingProgrammer/render-markdown.nvim",
     opts = {
@@ -13,7 +12,7 @@ return {
         icons = {},
       },
       checkbox = {
-        enabled = false,
+        enabled = true,
       },
       completions = { lsp = { enabled = true } },
     },

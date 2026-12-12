@@ -17,8 +17,8 @@ return {
     words = { enabled = true },
     -- Disable features for large files (replaces lunarvim/bigfile.nvim)
     bigfile = { enabled = true },
-    -- Keep standalone image previews without document inline rendering.
-    image = { enabled = true, doc = { enabled = false } },
+    -- Enable inline document image and Mermaid diagram rendering.
+    image = { enabled = true, doc = { enabled = true } },
   },
   keys = {
     { "<leader>bd", function() require("snacks").bufdelete() end, desc = "Delete Buffer" },

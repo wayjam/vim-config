@@ -8,6 +8,7 @@ Modern NeoVim config.
 ## Prerequisites
 
 - NeoVim(0.11+)
+- Optional (for inline images & Mermaid diagrams): A terminal supporting the Kitty graphics protocol (e.g. Kitty, Ghostty, WezTerm) and [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) (`mmdc`)
 
 ## Installation
 
@@ -44,6 +45,11 @@ Using the Neovim's built-in language server client with [nvim-lspconfig](https:/
 ### Complete
 
 Configured blink.cmp with [LusSnip](https://github.com/L3MON4D3/LuaSnip) and [friendly-snippets](https://github.com/rafamadriz/friendly-snippets).
+
+### Markdown & Diagrams
+
+- Using [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim) for inline Markdown rendering (use `:RenderMarkdownToggle` to toggle).
+- Using [snacks.nvim](https://github.com/folke/snacks.nvim) (`snacks.image` with `doc.enabled = true`) for inline image and Mermaid diagram rendering (requires `mmdc` and a Kitty-graphics-compatible terminal; run `:checkhealth snacks` to check dependencies).
 
 ## Customize
 
