@@ -7,7 +7,7 @@ return {
     "marilari88/neotest-vitest",
     "nvim-neotest/neotest-python",
     "nvim-neotest/neotest-plenary",
-    "rouge8/neotest-rust",
+    { "mrcjkb/rustaceanvim", ft = { "rust" } },
     "nvim-neotest/neotest-go",
   },
   keys = {
@@ -56,7 +56,7 @@ return {
         },
         require "neotest-go",
         require "neotest-vitest",
-        require "neotest-rust",
+        require "rustaceanvim.neotest",
       },
     }
   end,

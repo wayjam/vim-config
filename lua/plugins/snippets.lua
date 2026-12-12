@@ -13,7 +13,7 @@ return {
   },
   specs = {
     {
-      "Saghen/blink.cmp",
+      "saghen/blink.cmp",
       optional = true,
       opts = {
         snippets = {
